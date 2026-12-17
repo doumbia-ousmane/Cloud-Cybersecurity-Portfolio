@@ -22,6 +22,7 @@
 |---|---|---|---|---|
 | GW-DOUMBIACORP | Routeur / NAT | 192.168.10.1 | 8.8.8.8 | n/a |
 | DC01 | AD DS, DNS, DHCP | 192.168.10.10 | 8.8.8.8 | 192.168.10.10 |
+| DC02 | AD DS, DNS | 192.168.10.12 | n/a | voir phase 09 |
 | SRV02 | Fichiers, impression, sauvegarde | 192.168.10.11 | 8.8.8.8 | 192.168.10.10 |
 | CL01 | Poste client Windows 10 | DHCP | 8.8.8.8 | 192.168.10.10 (via DHCP) |
 
