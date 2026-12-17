@@ -44,8 +44,8 @@ Détails : [docs/architecture.md](docs/architecture.md) et [docs/plan-adressage.
 | 04 | [Stratégies de groupe (GPO) et sécurité des comptes](04-gpo/README.md) | Terminé |
 | 05 | [Serveur de fichiers, permissions NTFS (AGDLP) et lecteurs réseau](05-fichiers-permissions/README.md) | Terminé |
 | 06 | [Sécurité et durcissement](06-securite-hardening/README.md) | Terminé |
-| 07 | Supervision et journaux | À faire |
-| 08 | Sauvegarde et restauration | À faire |
+| 07 | [Supervision et journaux](07-supervision/README.md) | Terminé, avec un point ouvert (collecte en temps réel non validée) |
+| 08 | [Sauvegarde et restauration](08-sauvegarde-restauration/README.md) | Partiel : données sauvegardées et restaurées (validé) ; sauvegarde de l'annuaire en échec, non validée |
 | 09 | Services avancés (2e DC, IIS, WSUS...) | À faire |
 | Scripts | Automatisation PowerShell | Continu |
 
