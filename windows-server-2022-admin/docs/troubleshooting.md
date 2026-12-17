@@ -171,3 +171,91 @@ Chaque entrée : symptôme, diagnostic, cause, solution.
 - **Cause** : le réglage était bien arrivé sur SRV02 (`HKLM:\SOFTWARE\Policies\Microsoft\Windows\EventLog\Security`, `MaxSize = 131072`), mais le service Journal des événements ne le relit, à ma connaissance, qu'à son démarrage.
 - **Solution** : redémarrage de SRV02 (le service seul est déconseillé : d'autres services en dépendent). `MaximumSizeInBytes` est passé à `134217728`.
 - **Leçon** : distinguer « réglage reçu » (registre) de « réglage appliqué » (service) ; la clé de registre de la stratégie tranche entre une GPO incomplète et un service qui n'a pas relu sa configuration.
+
+## 020 : le test de l'abonnement échoue (« L'heure et la date ne sont pas les mêmes entre le client et le serveur »)
+
+- **Date** : 2026-11-18
+- **Symptôme** : le bouton *Tester* d'un abonnement (DC01 vers SRV02) affiche ce message.
+- **Cause** : l'authentification Kerberos refuse un écart d'horloge de plus de 5 minutes. SRV02 venait de redémarrer ; son horloge n'était probablement pas encore recalée (hypothèse, non prouvée). Constat annexe : les fuseaux horaires différaient (DC01 en UTC, SRV02 en UTC+1), mais les heures UTC étaient cohérentes : un fuseau différent ne casse pas l'authentification.
+- **Solution** : vérification avec `w32tm /query /status` et comparaison des heures UTC ; alignement du fuseau de SRV02 (`Set-TimeZone -Id "Greenwich Standard Time"`).
+- **Leçon** : comparer les heures en UTC avant de conclure à une dérive ; dans un lab, les machines mises en pause ou éteintes perdent l'heure.
+
+## 021 : erreur 5004 « la requête ne retourne pas de chaîne Active Channel »
+
+- **Date** : 2026-11-18
+- **Symptôme** : abonnement `Active` côté collecteur, mais source en `Trying` avec l'erreur 5004 ; journal `Microsoft-Windows-Forwarding/Operational` de la source : erreurs 102 répétées et avertissement 101 (canal illisible).
+- **Cause probable** : le canal Sécurité n'est pas lisible pour le compte qui effectue la lecture. Un test avec le journal Système a fonctionné, ce qui isole le journal Sécurité. Hypothèse retenue : lecture sous `NETWORK SERVICE`, absent du groupe `Event Log Readers`.
+- **Solution** : ajout de `NETWORK SERVICE` (SID `S-1-5-20`) à `Event Log Readers` ; le redémarrage de WinRM seul n'a pas suffi ; après redémarrage des deux machines, des événements de sécurité sont arrivés. La cause exacte (groupe ou redémarrage) n'a pas été isolée.
+- **Leçon** : isoler par un test avec un autre journal ; lire le journal d'erreurs côté source (`Microsoft-Windows-Forwarding/Operational`) plutôt que de se fier au seul code 5004.
+
+## 022 : événement 4626 saisi à la place de 4625
+
+- **Date** : 2026-11-18
+- **Symptôme** : la requête de l'abonnement (`wecutil gs`) contenait `EventID=4626` ; l'échec d'ouverture de session (4625) n'aurait jamais été collecté.
+- **Cause** : faute de saisie dans la liste des identifiants.
+- **Solution** : correction dans les propriétés de l'abonnement (`1102,4624,4625,4663,4732,5140`).
+- **Leçon** : relire la requête avec `wecutil gs` ; un chiffre faux change silencieusement ce qui est collecté.
+
+## 023 : `Get-WinEvent` sur `ForwardedEvents` renvoie « We do not have 18 variants... »
+
+- **Date** : 2026-11-18
+- **Symptôme** : `Get-WinEvent -LogName ForwardedEvents` échoue avec `We do not have 18 variants given for the ... EvtRenderEventValues flag` ; `wevtutil qe ... /f:text` répond `Failed to render events. Error=13`.
+- **Cause** : le journal contenait un seul enregistrement, un événement technique 111 (`SubscriptionBookmarkEvent`), qui n'a pas la forme d'un événement ordinaire. Ce n'était pas, contrairement à une première lecture, un événement de sécurité arrivé.
+- **Solution** : lecture en XML (`wevtutil qe ForwardedEvents /c:1 /rd:true /f:xml`) ; `wevtutil gli ForwardedEvents` pour le nombre d'enregistrements ; `Get-WinEvent -FilterHashtable` avec les identifiants voulus une fois de vrais événements présents.
+- **Leçon** : distinguer « le journal n'est plus vide » de « des événements de sécurité sont arrivés » ; lire le contenu avant de conclure.
+
+## 024 : script collé dans la console altéré, rapport trompeur
+
+- **Date** : 2026-11-19
+- **Symptôme** : `Get-CimInstance : Demande non valide` ; ligne « Mémoire libre » absente du rapport ; « Services automatiques arrêtés : 0 » alors que la lecture avait échoué ; dans l'écho du collage, `&lt;`, `&gt;` à la place de `<`, `>`, un `$.` à la place de `$_`, deux instructions sur une seule ligne.
+- **Cause** : altération du texte au collage (cause non identifiée) ; le premier script prenait une lecture échouée pour un résultat vide.
+- **Solution** : script sans `$_`, `<` ni `>`, avec `;` en fin d'instruction, et des `try / catch` qui écrivent `ERREUR de lecture` au lieu d'un 0.
+- **Leçon** : relire l'écho du collage ; un rapport de supervision ne doit jamais présenter un échec comme un 0.
+
+## 025 : `Start-WBBackup` « Vous n'avez pas spécifié d'éléments à inclure dans la sauvegarde »
+
+- **Date** : 2026-11-21
+- **Symptôme** : la sauvegarde refuse de démarrer.
+- **Cause** : la stratégie `$pol` avait été recréée avec `New-WBPolicy` seule (la session précédente avait disparu) : elle était vide, sans fichiers à sauvegarder ni cible.
+- **Solution** : reconstruire la stratégie en entier (`New-WBFileSpec` et `Add-WBFileSpec`, `New-WBBackupTarget` et `Add-WBBackupTarget`), puis `Start-WBBackup`.
+- **Leçon** : une variable de session ne survit pas à la fermeture de la fenêtre ; une stratégie se décrit en trois parties (quoi, où, lancement).
+
+## 026 : `Start-WBFileRecovery` « Chemin d'accès spécifié non valide pour la récupération »
+
+- **Date** : 2026-11-21
+- **Symptôme** : la restauration échoue immédiatement.
+- **Cause** : le dossier de destination (`C:\Restauration`) n'existait pas ; l'instruction donnée ne prévoyait pas de le créer.
+- **Solution** : créer le dossier avant la restauration (`New-Item -ItemType Directory`) ; en l'occurrence, la restauration a réussi vers `C:\Recovery`, dossier système existant, à éviter (le fichier de test en a été retiré ensuite).
+- **Leçon** : préparer un dossier de destination dédié et vide avant de restaurer.
+
+## 027 : `$` final perdu et `|` en trop au collage
+
+- **Date** : 2026-11-20
+- **Symptôme** : `Get-SmbShareAccess : Aucun objet MSFT_SMBShare ... « Sauvegardes-SRV02 » n'a été trouvé` (le nom saisi n'avait pas son `$`) ; `$sets = | Get-WBBackupSet` donne « Un élément de canal vide n'est pas autorisé ».
+- **Cause** : altérations au collage (le `$` final d'un nom de partage caché a disparu ; un `|` s'est ajouté). Comme en phase 07, la cause n'est pas identifiée.
+- **Solution** : retaper la commande correcte, après lecture de l'écho.
+- **Leçon** : le `$` fait partie du nom d'un partage caché ; relire l'écho de chaque commande collée.
+
+## 028 : échec de la sauvegarde de l'état du système de DC01 vers un partage distant
+
+- **Date** : 2026-12-11
+- **Symptôme** : `wbadmin start systemstatebackup` vers `\\SRV02...\Sauvegardes-DC01$` démarre à 10:02 puis s'arrête à 10:46 : « L'opération de sauvegarde s'est arrêtée prématurément. Échec de la sauvegarde de l'état du système. ... La sauvegarde Windows ne peut pas démonter l'image de sauvegarde. Le périphérique n'est pas prêt. »
+- **Cause** : **non identifiée**. L'image de sauvegarde, écrite sur le partage distant, semble être devenue inaccessible en cours d'opération. Hypothèses non vérifiées : liaison instable, redémarrage ou veille de SRV02, espace insuffisant, problème VSS.
+- **Diagnostic prévu, non réalisé** : lire `Backup_Error-11-12-2026_10-02-27.log` (sur DC01, dans `C:\Windows\Logs\WindowsServerBackup`), le journal `Microsoft-Windows-Backup`, l'uptime de SRV02, l'espace libre de `C:` de SRV02 et les fichiers déjà écrits.
+- **Leçon** : une sauvegarde longue sur un partage distant est fragile ; la valider par un test de restauration, et envisager un disque dédié local.
+
+## 029 : test de promotion de DC02 refusé
+
+- **Date** : 2026-12-17
+- **Symptôme** : `Test-ADDSDomainControllerInstallation` signale un échec d'identification, puis un échec des conditions préalables portant sur un mot de passe (message tronqué).
+- **Cause** : premier échec probablement dû à une faute de saisie ; second probablement dû à un mot de passe DSRM trop faible (le message complet n'a pas été lu).
+- **Solution** : ressaisir les identifiants, puis choisir un mot de passe DSRM plus long ; test réussi.
+- **Leçon** : lire le message en entier avec `| Format-Table -Wrap`.
+
+## 030 : canal sécurisé de SRV02 à False pendant la panne de DC01
+
+- **Date** : 2026-12-17
+- **Symptôme** : `nltest /dsgetdc` trouve DC02 mais `Test-ComputerSecureChannel` renvoie False ; `nltest /sc_query` : 1311 `ERROR_NO_LOGON_SERVERS`.
+- **Cause probable** : SRV02 avait démarré avec DC01 éteint en ne connaissant que le DNS de DC01 ; le second DNS a été ajouté après (ordre des instructions à corriger).
+- **Solution** : `nltest /sc_reset:doumbiacorp.local\DC02` ; puis test refait après redémarrage, réussi sans intervention.
+- **Leçon** : déclarer les deux DNS sur chaque membre avant tout test de panne.
