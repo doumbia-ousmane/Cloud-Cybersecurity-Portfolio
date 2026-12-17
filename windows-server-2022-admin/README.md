@@ -16,6 +16,7 @@ graph LR
     NAT ---|ether1| GW[MikroTik CHR<br/>GW-DOUMBIACORP<br/>192.168.10.1]
     GW ---|ether2| SW[Ethernet switch]
     SW --- DC01[DC01<br/>Windows Server 2022<br/>192.168.10.10]
+    SW --- DC02[DC02<br/>Windows Server 2022<br/>192.168.10.12]
     SW --- SRV02[SRV02<br/>Windows Server 2022<br/>192.168.10.11]
     SW --- CL01[CL01<br/>Windows 10<br/>DHCP]
 ```
@@ -46,7 +47,7 @@ Détails : [docs/architecture.md](docs/architecture.md) et [docs/plan-adressage.
 | 06 | [Sécurité et durcissement](06-securite-hardening/README.md) | Terminé |
 | 07 | [Supervision et journaux](07-supervision/README.md) | Terminé, avec un point ouvert (collecte en temps réel non validée) |
 | 08 | [Sauvegarde et restauration](08-sauvegarde-restauration/README.md) | Partiel : données sauvegardées et restaurées (validé) ; sauvegarde de l'annuaire en échec, non validée |
-| 09 | Services avancés (2e DC, IIS, WSUS...) | À faire |
+| 09 | [Services avancés](09-services-avances/README.md) (2e DC, IIS, WSUS) | 2e DC et IIS validés ; WSUS en étude seulement |
 | Scripts | Automatisation PowerShell | Continu |
 
 ## Structure du dépôt
