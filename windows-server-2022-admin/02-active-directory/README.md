@@ -47,6 +47,8 @@ Install-WindowsFeature -Name AD-Domain-Services -IncludeManagementTools
 Get-WindowsFeature AD-Domain-Services
 ```
 
+![slmgr](../assets/Phase02/image23.png)
+
 Avant : `[ ] Available`. Résultat : `Success True`, `Restart Needed No`. Après : `[X] Installed`. Le rôle est installé mais DC01 reste en `WORKGROUP`.
 
 ### 3. Promotion en contrôleur de domaine
@@ -188,6 +190,8 @@ $user = @{
 New-ADUser @user
 Add-ADGroupMember -Identity "GG_RH" -Members "awa.traore"
 ```
+
+![slmgr](../assets/Phase02/image22.png)
 
 Points clés : un compte créé en PowerShell est **désactivé par défaut** (`Enabled = $true` est nécessaire) ; `-Path` place le compte dans l'OU voulue (sinon il atterrit dans le conteneur `Users`) ; `ChangePasswordAtLogon` impose le choix d'un mot de passe personnel.
 
