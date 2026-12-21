@@ -35,6 +35,8 @@ Get-Date
 Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending'
 ```
 
+![Capture](../assets/Phase02/image(1).png)
+
 Résultat : `DC01`, `192.168.10.10 / 24`, heure cohérente, `False`.
 
 ### 2. Installation du rôle
