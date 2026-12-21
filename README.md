@@ -5,7 +5,7 @@
 **Ousmane Doumbia** | Technicien & Futur Ingénieur Systèmes, Réseaux, Cloud & Cybersécurité\
 📍 Bamako, Mali
 
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-ousmane--doumbia--pro-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/ousmane-doumbia-pro) [![Email](https://img.shields.io/badge/Email-doumbia.ousmane.pro%40gmail.com-D14836?style=for-the-badge&logo=gmail&logoColor=white)](mailto:doumbia.ousmane.pro@gmail.com) [![GitHub](https://img.shields.io/badge/GitHub-doumbia--ousmane-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/doumbia-ousmane)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-ousmane--doumbia--pro-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/ousmane-doumbia-pro) [![GitHub](https://img.shields.io/badge/GitHub-doumbia--ousmane-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/doumbia-ousmane)
 
 </div>
 
