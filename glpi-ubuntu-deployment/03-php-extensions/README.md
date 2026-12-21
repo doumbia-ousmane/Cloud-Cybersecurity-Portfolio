@@ -11,8 +11,6 @@ Auditer les modules PHP actifs sur le serveur Ubuntu et installer toutes les ext
 php -v && php -m
 ```
 
-![Audit initial des modules PHP 8.5.4](../assets/07-mariadb-tzinfo-success-php-audit.png)
-
 ---
 
 ## 2. Installation des extensions PHP requises (incluant `bcmath`)
@@ -43,5 +41,3 @@ sudo systemctl restart apache2
 ```bash
 php -m | grep -iE "mysqli|curl|gd|intl|mbstring|xml|zip|ldap|bcmath"
 ```
-
-![Modules PHP chargés après installation](../assets/08-php-extensions-installed.png)
