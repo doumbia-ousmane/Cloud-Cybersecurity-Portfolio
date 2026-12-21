@@ -25,8 +25,6 @@ date
 lun. 30 nov. 2026 16:25:18 UTC
 ```
 
-![Vérification de la date système et des privilèges](../assets/02-mariadb-grants-and-date.png)
-
 ---
 
 ## 2. Vérification de l'arborescence cible GLPI
@@ -38,8 +36,6 @@ ls -ld /var/www/glpi /var/www/glpi/public /var/www/glpi/files /var/www/glpi/conf
 ```
 
 Si l'archive n'a pas encore été téléchargée ni extraite, le système retourne `Aucun fichier ou répertoire de ce type`, confirmant que l'espace est vierge.
-
-![Vérification du répertoire GLPI et authentification sudo](../assets/03-check-glpi-dir-and-sudo.png)
 
 ---
 
