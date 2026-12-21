@@ -54,7 +54,3 @@ mariadb -u glpi_user -pBase7006 -D glpi -e "SELECT DATABASE();"
 | glpi       |
 +------------+
 ```
-
-![Création de l'utilisateur MariaDB et test de connexion](../assets/01-mariadb-db-user-creation.png)
-
-![Attribution des privilèges GRANT ALL PRIVILEGES](../assets/02-mariadb-grants-and-date.png)
