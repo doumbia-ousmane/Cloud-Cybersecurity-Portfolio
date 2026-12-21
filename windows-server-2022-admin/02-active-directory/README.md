@@ -78,7 +78,7 @@ Install-ADDSForest @params
 
 `WinThreshold` correspond au niveau fonctionnel 2016, le plus élevé disponible. Le test préalable ne modifie rien : `Status : Success`, avec deux avertissements attendus (algorithmes de chiffrement NT 4.0 désactivés par défaut, et délégation DNS impossible car `.local` n'a pas de zone parente). Snapshot `Phase01-OK` pris avant la promotion. Redémarrage automatique, puis connexion avec `DOUMBIACORP\Administrateur`.
 
-![Test de promotion](../assets/Phase02/image36.png) ![Écran de connexion](../assets/Phase02/image38.jpg)
+![Test de promotion](../assets/Phase02/image36.png) ![Écran de connexion](../assets/Phase02/image38.png)
 
 ### 4. Vérification du domaine
 
@@ -119,7 +119,7 @@ Resolve-DnsName google.com
 ping google.com
 ```
 
-![image5](../assets/Phase02/image5.jpg)
+![image5](../assets/Phase02/image5.png)
 
 Résultat : `doumbiacorp.local` vers `192.168.10.10` ; enregistrement SRV vers `dc01.doumbiacorp.local`, port 389 (LDAP) ; noms d'Internet résolus via le redirecteur, ping 0 % de perte.
 
@@ -130,7 +130,7 @@ dcdiag /q
 dcdiag
 ```
 
-![image6](../assets/Phase02/image6.png) ![image7](../assets/Phase02/image7.png) ![image8](../assets/Phase02/image8.jpg) ![image9](../assets/Phase02/image9.png) ![image10](../assets/Phase02/image10.jpg) ![image11](../assets/Phase02/image11.jpg) ![image13](../assets/Phase02/image13.jpg) ![image14](../assets/Phase02/image14.png)
+![image6](../assets/Phase02/image6.png) ![image7](../assets/Phase02/image7.png) ![image8](../assets/Phase02/image8.png) ![image9](../assets/Phase02/image9.png) ![image10](../assets/Phase02/image10.png) ![image11](../assets/Phase02/image11.png) ![image13](../assets/Phase02/image13.png) ![image14](../assets/Phase02/image14.png)
 
 Tous les tests réussis sauf `DFSREvent` (voir dépannage 007). `SysVolCheck`, `NetLogons`, `Advertising`, `Replications` : réussis. Partages `SYSVOL` et `NETLOGON` présents.
 
@@ -220,7 +220,7 @@ Fichiers : [`../data/utilisateurs.csv`](../data/utilisateurs.csv) (20 employés 
 C:\Scripts\New-DoumbiaUsers.ps1
 ```
 
-![image28](../assets/Phase02/image28.jpg) ![image29](../assets/Phase02/image29.png) ![image30](../assets/Phase02/image30.png)
+![image28](../assets/Phase02/image28.png) ![image29](../assets/Phase02/image29.png) ![image30](../assets/Phase02/image30.png)
 
 Fonctionnement : lecture du CSV, création du compte dans l'OU de son service, ajout au groupe `GG_<service>`, compteurs et résumé. Les comptes existants sont ignorés ; chaque erreur est capturée par `try/catch` sans arrêter le reste ; le mot de passe est demandé à l'exécution.
 
