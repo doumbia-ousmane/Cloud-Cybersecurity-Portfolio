@@ -10,6 +10,8 @@ Domaine Active Directory : `doumbiacorp.local`.
 
 ## Topologie
 
+![Architecture du lab DoumbiaCorp](assets/topologie-lab.png)
+
 ```mermaid
 graph LR
     NET((Internet)) --- NAT[Noeud NAT GNS3]
