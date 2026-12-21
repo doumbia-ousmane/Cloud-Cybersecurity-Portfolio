@@ -35,7 +35,7 @@ Get-Date
 Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending'
 ```
 
-![slmgr](../assets/Phase02/image(1).png)
+![slmgr](../assets/Phase02/image1.png)
 
 Résultat : `DC01`, `192.168.10.10 / 24`, heure cohérente, `False`.
 
