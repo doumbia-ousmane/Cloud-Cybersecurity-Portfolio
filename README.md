@@ -13,7 +13,7 @@
 
 ## 👋 À propos
 
-Diplômé d'une **Licence Professionnelle en Génie Informatique** (ISA, Bamako) avec **16 mois d'expérience en stage Support IT** chez **IKSD Consulting**, je me spécialise dans l'administration systèmes & réseaux, le cloud AWS et la cybersécurité.
+Diplômé d'une **Licence Professionnelle en Génie Informatique** (ISA, Bamako), **stagiaire en Support IT** chez **IKSD Consulting**, je me spécialise dans l'administration systèmes & réseaux, le cloud AWS et la cybersécurité.
 
 Ce dépôt regroupe mes **labs pratiques, architectures déployées, scripts d'automatisation et procédures documentées** — construits de bout en bout avec schémas d'architecture, tests de validation et notes de dépannage.
 
