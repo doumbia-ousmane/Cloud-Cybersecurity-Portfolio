@@ -20,9 +20,6 @@ sudo mariadb-tzinfo-to-sql /usr/share/zoneinfo | sudo mariadb -u root mysql
 
 > **Point critique :** Il est indispensable de spécifier le nom de la base système **`mysql`** à la fin de la commande (`sudo mariadb -u root mysql`). Sans ce paramètre, MariaDB renvoie `ERROR 1046 (3D000): No database selected`.
 
-![Erreur 1046 sans base cible](../assets/04-mariadb-tzinfo-error-1046.png)
-
-![Injection réussie des timezones dans la base mysql](../assets/07-mariadb-tzinfo-success-php-audit.png)
 
 ---
 
