@@ -150,7 +150,25 @@ wbadmin start systemstatebackup '-backupTarget:\\SRV02.doumbiacorp.local\Sauvega
 
 La cible est joignable (`True`), la sauvegarde démarre le 11/12/2026 à 10:02 (le format de `wbadmin` est jour/mois/année) et **s'arrête prématurément à 10:46** : « Échec de la sauvegarde de l'état du système ». Messages finaux : « L'opération a réussi. La sauvegarde Windows ne peut pas démonter l'image de sauvegarde. Le périphérique n'est pas prêt. » (le « a réussi » désigne la dernière action de nettoyage, pas la sauvegarde). Journaux sur DC01 : `C:\Windows\Logs\WindowsServerBackup\Backup-11-12-2026_10-02-27.log` et `Backup_Error-11-12-2026_10-02-27.log`.
 
-**La cause n'a pas été identifiée** : les journaux n'ont pas été lus et le diagnostic prévu n'a pas été lancé (la phase a été clôturée à ce stade). Hypothèses non vérifiées : liaison réseau instable du lab, redémarrage ou mise en veille de SRV02 pendant l'opération, espace insuffisant sur `C:` de SRV02, problème de cliché VSS sur DC01. Diagnostic prévu : lire le journal d'erreurs et le journal `Microsoft-Windows-Backup` sur DC01, puis l'uptime de SRV02, l'espace libre et les fichiers écrits sur SRV02. Alternative : cible locale (disque virtuel dédié ajouté à DC01), qui élimine le réseau comme cause possible.
+### 7 bis. Diagnostic (2026-12-17) : cause toujours non identifiée
+
+**Constats, sur DC01** : le journal d'erreurs indique une erreur d'écriture `0x800701b1` (« un périphérique qui n'existe pas ») sur un fichier de l'image ; l'événement 5 donne ensuite `0x8078014C` (démontage de l'image impossible), probablement une conséquence. Les rédacteurs VSS sont tous stables au moment du contrôle (ce qui ne prouve rien pour le 11 décembre) et `C:` a environ 87 Go libres.
+
+**Constats, sur SRV02** (11 décembre, 09:30 à 11:30) : démarrage à 09:52:45, avant la sauvegarde ; aucun arrêt, redémarrage ou arrêt brutal pendant l'opération ; un seul avertissement disque (événement 153, opération d'E/S retentée) à 10:03:21 ; les erreurs DNS, GPO et NTP de 09:53 sont celles d'un démarrage pendant que DC01 n'était pas prêt.
+
+**Conclusion honnête** : l'hypothèse d'un redémarrage de SRV02 est écartée ; l'espace libre de SRV02, la connectivité SMB et la taille de l'image partielle n'ont **pas** été vérifiés. L'avertissement disque est un indice isolé, rien ne le relie à l'échec. La sauvegarde de l'état du système de DC01 reste **non validée**.
+
+**Suite proposée (non faite)** : lire le journal `Microsoft-Windows-SMBClient/Connectivity` et le journal système de DC01 entre 10:00 et 10:50, vérifier `Get-Volume` et la taille des fichiers de `C:\Sauvegardes\DC01` sur SRV02, puis, à défaut, utiliser une cible locale (disque virtuel dédié ajouté à DC01).
+
+![Journaux DC01](../assets/08-diag-journaux-dc01.png)
+![VSS](../assets/08-diag-vss-1.png)
+![VSS et volumes](../assets/08-diag-vss-2-volumes.png)
+![Journal système SRV02](../assets/08-diag-srv02-systeme-1.png)
+![Journal système SRV02 (suite)](../assets/08-diag-srv02-systeme-2.png)
+![Journal système SRV02 (fin)](../assets/08-diag-srv02-systeme-3.png)
+![Démarrage de SRV02](../assets/08-diag-srv02-demarrage.png)
+
+Avant ce diagnostic : **La cause n'a pas été identifiée** : les journaux n'ont pas été lus et le diagnostic prévu n'a pas été lancé (la phase a été clôturée à ce stade). Hypothèses non vérifiées : liaison réseau instable du lab, redémarrage ou mise en veille de SRV02 pendant l'opération, espace insuffisant sur `C:` de SRV02, problème de cliché VSS sur DC01. Diagnostic prévu : lire le journal d'erreurs et le journal `Microsoft-Windows-Backup` sur DC01, puis l'uptime de SRV02, l'espace libre et les fichiers écrits sur SRV02. Alternative : cible locale (disque virtuel dédié ajouté à DC01), qui élimine le réseau comme cause possible.
 
 ![Cible sur SRV02](../assets/08-cible-dc01-sur-srv02.png)
 ![Cible joignable](../assets/08-test-path-cible-dc01.png)
